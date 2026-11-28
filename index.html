@@ -597,14 +597,13 @@ function renderHistoryMonth(){
  const box=document.getElementById("history-list");
  box.replaceChildren();
  const months=[...new Set(all.map(x=>historyMonthKey(x.recordedAt)))].sort((a,b)=>a-b);
- if(historyShownMonth===null||!months.includes(historyShownMonth))historyShownMonth=months.length?months[months.length-1]:new Date().getFullYear()*12+new Date().getMonth();
+ if(historyShownMonth===null||(months.length&&(historyShownMonth<months[0]||historyShownMonth>months[months.length-1])))historyShownMonth=months.length?months[months.length-1]:new Date().getFullYear()*12+new Date().getMonth();
  const year=Math.floor(historyShownMonth/12),month=historyShownMonth%12;
  document.getElementById("history-month-label").textContent=year+"年"+(month+1)+"月";
  const shown=all.filter(x=>historyMonthKey(x.recordedAt)===historyShownMonth);
  document.getElementById("history-month-count").textContent=shown.length+"件の記録";
- const currentIdx=months.indexOf(historyShownMonth);
  const prev=document.getElementById("history-prev-month"),next=document.getElementById("history-next-month");
- prev.disabled=currentIdx<=0;next.disabled=currentIdx<0||currentIdx>=months.length-1;
+ prev.disabled=!months.length||historyShownMonth<=months[0];next.disabled=!months.length||historyShownMonth>=months[months.length-1];
  prev.style.opacity=prev.disabled?".35":"1";next.style.opacity=next.disabled?".35":"1";
  if(!all.length){box.appendChild(historyRow("記録","まだ保存された記録はありません。"));return;}
  if(!shown.length){box.appendChild(historyRow("記録","この月の記録はありません。"));return;}
